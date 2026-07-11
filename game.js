@@ -630,6 +630,7 @@
     ctx.closePath();
   }
 
+
   function drawBike() {
     const trackHalfAtPlayer = TRACK_BOTTOM_HALF * 0.86;
     const x = W / 2 + state.playerX * trackHalfAtPlayer;
@@ -637,131 +638,148 @@
 
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(state.rotation + state.playerLean * 0.25);
-    ctx.scale(1.05, 1.05);
+    ctx.rotate(state.rotation + state.playerLean * 0.2);
+    ctx.scale(1.02, 1.02);
 
-    const squash = state.jumpHeight === 0 && state.speed > 0.2 ? Math.sin(state.time * 18) * 1.2 : 0;
-    ctx.translate(0, squash);
+    const bounce = state.jumpHeight === 0 && state.speed > 0.2 ? Math.sin(state.time * 18) * 1.1 : 0;
+    ctx.translate(0, bounce);
 
-    ctx.strokeStyle = "#1c2822";
-    ctx.lineWidth = 7;
-    ctx.lineCap = "round";
+    const pose = state.trickPose;
+    const wheelSpin = state.time * (6 + state.speed * 8);
 
+    // Wheels in a forward-facing / uphill orientation
     ctx.fillStyle = "#26342d";
-    for (const wx of [-33, 34]) {
-      ctx.beginPath();
-      ctx.arc(wx, 23, 17, 0, Math.PI * 2);
-      ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(-14, 20, 14, 18, 0, 0, Math.PI * 2);
+    ctx.ellipse(14, 20, 14, 18, 0, 0, Math.PI * 2);
+    ctx.fill();
 
-      ctx.strokeStyle = "#a9b4ae";
-      ctx.lineWidth = 3;
+    ctx.strokeStyle = "#a9b4ae";
+    ctx.lineWidth = 3;
+    for (const [wx, rx, ry] of [[-14, 6, 10], [14, 6, 10]]) {
       ctx.beginPath();
-      ctx.arc(wx, 23, 8, 0, Math.PI * 2);
+      ctx.ellipse(wx, 20, rx, ry, wheelSpin, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(wx, 20, rx, ry, wheelSpin + Math.PI / 2, 0, Math.PI * 2);
       ctx.stroke();
     }
 
+    // Bike frame
     ctx.strokeStyle = "#e25b28";
     ctx.lineWidth = 8;
+    ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(-33, 23);
+    ctx.moveTo(-14, 20);
     ctx.lineTo(-8, -2);
-    ctx.lineTo(14, 21);
-    ctx.lineTo(34, 23);
+    ctx.lineTo(8, -2);
+    ctx.lineTo(14, 20);
     ctx.moveTo(-8, -2);
-    ctx.lineTo(22, -1);
-    ctx.lineTo(34, 23);
+    ctx.lineTo(0, 10);
+    ctx.lineTo(8, -2);
     ctx.stroke();
 
     ctx.fillStyle = "#f59436";
-    roundedRect(-18, -15, 46, 18, 7);
+    roundedRect(-16, -13, 32, 13, 7);
     ctx.fill();
 
+    // Handlebars
     ctx.strokeStyle = "#243027";
     ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.moveTo(19, -2);
-    ctx.lineTo(27, -21);
-    ctx.lineTo(40, -23);
+    ctx.moveTo(0, -3);
+    ctx.lineTo(0, -18);
+    ctx.moveTo(-10, -18);
+    ctx.lineTo(10, -18);
     ctx.stroke();
 
-    const pose = state.trickPose;
-    const bodyTilt = pose ? -0.25 : -0.08;
-
+    // Rider
     ctx.save();
-    ctx.translate(1, -17);
-    ctx.rotate(bodyTilt);
+    ctx.translate(0, -8);
 
     ctx.fillStyle = "#245fbc";
-    roundedRect(-9, -38, 24, 35, 8);
+    roundedRect(-12, -32, 24, 28, 8);
     ctx.fill();
 
     ctx.strokeStyle = "#f3c49f";
     ctx.lineWidth = 7;
+    ctx.lineCap = "round";
 
     if (pose) {
+      // arms out for tricks
       ctx.beginPath();
-      ctx.moveTo(-3, -28);
-      ctx.lineTo(-32, -43);
-      ctx.moveTo(10, -28);
-      ctx.lineTo(38, -42);
+      ctx.moveTo(-4, -23);
+      ctx.lineTo(-30, -34);
+      ctx.moveTo(4, -23);
+      ctx.lineTo(30, -34);
       ctx.stroke();
 
       ctx.strokeStyle = "#27332c";
       ctx.lineWidth = 8;
       ctx.beginPath();
-      ctx.moveTo(-1, -2);
-      ctx.lineTo(-30, 18);
-      ctx.moveTo(10, -2);
-      ctx.lineTo(41, 9);
+      ctx.moveTo(-5, -4);
+      ctx.lineTo(-28, 18);
+      ctx.moveTo(5, -4);
+      ctx.lineTo(28, 18);
       ctx.stroke();
     } else {
+      // hands on bars, legs on bike
       ctx.beginPath();
-      ctx.moveTo(-2, -28);
-      ctx.lineTo(25, -20);
+      ctx.moveTo(-4, -23);
+      ctx.lineTo(-10, -18);
+      ctx.moveTo(4, -23);
+      ctx.lineTo(10, -18);
       ctx.stroke();
 
       ctx.strokeStyle = "#27332c";
       ctx.lineWidth = 8;
       ctx.beginPath();
-      ctx.moveTo(-2, -3);
-      ctx.lineTo(-17, 18);
-      ctx.moveTo(10, -3);
-      ctx.lineTo(20, 17);
+      ctx.moveTo(-5, -4);
+      ctx.lineTo(-12, 18);
+      ctx.moveTo(5, -4);
+      ctx.lineTo(12, 18);
       ctx.stroke();
     }
 
+    // Head and helmet looking up the track
     ctx.fillStyle = "#f3c49f";
     ctx.beginPath();
-    ctx.arc(4, -49, 13, 0, Math.PI * 2);
+    ctx.arc(0, -42, 12, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = "#f3d33f";
     ctx.beginPath();
-    ctx.arc(4, -51, 14, Math.PI, Math.PI * 2);
-    ctx.lineTo(18, -49);
-    ctx.lineTo(-10, -49);
+    ctx.arc(0, -44, 15, Math.PI, Math.PI * 2);
+    ctx.lineTo(15, -42);
+    ctx.lineTo(-15, -42);
     ctx.closePath();
     ctx.fill();
 
+    ctx.fillStyle = "#f3d33f";
+    roundedRect(-13, -46, 26, 12, 5);
+    ctx.fill();
+
     ctx.fillStyle = "#1d2a23";
-    ctx.fillRect(5, -52, 14, 5);
+    roundedRect(-12, -43, 24, 5, 3);
+    ctx.fill();
 
     ctx.restore();
 
+    // Exhaust flame straight back/down the track
     if (controls.go && state.running) {
       ctx.fillStyle = "#f8d34c";
       ctx.beginPath();
-      ctx.moveTo(-48, 2);
-      ctx.lineTo(-68 - Math.random() * 10, -3);
-      ctx.lineTo(-48, -9);
+      ctx.moveTo(0, 30);
+      ctx.lineTo(-6, 44 + Math.random() * 8);
+      ctx.lineTo(6, 44 + Math.random() * 8);
       ctx.closePath();
       ctx.fill();
 
       ctx.fillStyle = "#ef7135";
       ctx.beginPath();
-      ctx.moveTo(-47, 0);
-      ctx.lineTo(-61 - Math.random() * 7, -3);
-      ctx.lineTo(-47, -7);
+      ctx.moveTo(0, 31);
+      ctx.lineTo(-4, 40 + Math.random() * 6);
+      ctx.lineTo(4, 40 + Math.random() * 6);
       ctx.closePath();
       ctx.fill();
     }
@@ -782,6 +800,7 @@
       ctx.restore();
     }
   }
+
 
   function drawHud() {
     ctx.save();
