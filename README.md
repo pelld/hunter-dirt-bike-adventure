@@ -32,9 +32,4 @@ A colourful, phone-friendly browser game made for Hunter, age 6.
 5. Select **main** and **/(root)**, then click **Save**.
 6. After GitHub finishes building, the game will be available at:
 
-   `https://YOUR-GITHUB-NAME.github.io/hunter-dirt-bike-adventure/`
-
-
-## Rider view
-
-Hunter is drawn from behind, riding away from the player up the trail. The front and rear wheels overlap in perspective, as they would on a real dirt bike.
+   `https://pelld.github.io/hunter-dirt-bike-adventure/`
