@@ -631,215 +631,254 @@
   }
 
 
+
   function drawBike() {
     const trackHalfAtPlayer = TRACK_BOTTOM_HALF * 0.86;
     const x = W / 2 + state.playerX * trackHalfAtPlayer;
     const y = PLAYER_Y - state.jumpHeight;
     const steer = state.playerLean;
-    const frontOffset = steer * 18;
+    const frontOffset = steer * 16;
 
-    // Ground shadow makes the jump height easier to read.
+    // A soft, static ground shadow. It shrinks while Hunter is airborne.
     if (state.jumpHeight < 170) {
       ctx.save();
-      ctx.translate(x, PLAYER_Y + 30);
+      ctx.translate(x, PLAYER_Y + 31);
       ctx.scale(clamp(1 - state.jumpHeight / 240, 0.38, 1), clamp(1 - state.jumpHeight / 320, 0.32, 1));
-      ctx.fillStyle = `rgba(25, 35, 29, ${0.23 * clamp(1 - state.jumpHeight / 220, 0.18, 1)})`;
+      ctx.fillStyle = `rgba(25, 35, 29, ${0.20 * clamp(1 - state.jumpHeight / 220, 0.18, 1)})`;
       ctx.beginPath();
-      ctx.ellipse(0, 0, 34, 10, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 29, 8, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
 
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(state.rotation + steer * 0.16);
-    ctx.scale(1.12, 1.12);
+    ctx.rotate(state.rotation + steer * 0.14);
+    ctx.scale(1.14, 1.14);
 
-    const bounce = state.jumpHeight === 0 && state.speed > 0.2 ? Math.sin(state.time * 18) * 1.1 : 0;
+    const bounce = state.jumpHeight === 0 && state.speed > 0.2 ? Math.sin(state.time * 18) * 1.0 : 0;
     ctx.translate(0, bounce);
 
     const pose = state.trickPose;
-    const wheelSpin = state.time * (8 + state.speed * 11);
 
-    // Front wheel: smaller and higher because it is farther up the trail.
-    ctx.fillStyle = '#202a25';
+    // ------------------------------------------------------------------
+    // Dirt bike, viewed from behind
+    // ------------------------------------------------------------------
+
+    // Smaller front wheel, farther up the trail.
+    ctx.fillStyle = "#202a25";
     ctx.beginPath();
-    ctx.ellipse(frontOffset, -7, 7, 16, 0, 0, Math.PI * 2);
+    ctx.ellipse(frontOffset, -10, 7, 15, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#aab4af';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.ellipse(frontOffset, -7, 3.3, 9, wheelSpin, 0, Math.PI * 2);
-    ctx.stroke();
 
-    // Rear wheel: one large tyre directly behind the bike, not two side-by-side wheels.
-    ctx.fillStyle = '#202a25';
+    ctx.fillStyle = "#aab4af";
+    ctx.beginPath();
+    ctx.ellipse(frontOffset, -10, 3, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Large rear tyre, centred behind Hunter.
+    ctx.fillStyle = "#202a25";
     ctx.beginPath();
     ctx.ellipse(0, 28, 12, 27, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#aab4af';
-    ctx.lineWidth = 3;
+
+    // Static wheel hub and spokes: no rotating ellipse.
+    ctx.fillStyle = "#aab4af";
     ctx.beginPath();
-    ctx.ellipse(0, 28, 5.5, 16, wheelSpin, 0, Math.PI * 2);
+    ctx.ellipse(0, 28, 5, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(45, 56, 50, 0.75)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 15);
+    ctx.lineTo(0, 41);
+    ctx.moveTo(-5, 21);
+    ctx.lineTo(5, 35);
+    ctx.moveTo(5, 21);
+    ctx.lineTo(-5, 35);
     ctx.stroke();
 
-    // Tyre tread.
-    ctx.strokeStyle = 'rgba(245,245,235,0.32)';
+    // Rear tyre tread.
+    ctx.strokeStyle = "rgba(245,245,235,0.30)";
     ctx.lineWidth = 2;
     for (let i = -2; i <= 2; i++) {
       ctx.beginPath();
-      ctx.moveTo(-7, 15 + i * 7);
+      ctx.moveTo(-7, 16 + i * 7);
       ctx.lineTo(7, 19 + i * 7);
       ctx.stroke();
     }
 
-    // Forks and frame in rear perspective.
-    ctx.strokeStyle = '#d84f24';
+    // Forks and frame.
+    ctx.strokeStyle = "#d84f24";
     ctx.lineWidth = 7;
-    ctx.lineCap = 'round';
+    ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(-5, 27);
-    ctx.lineTo(-10, -12);
-    ctx.lineTo(frontOffset - 3, -7);
-    ctx.moveTo(5, 27);
-    ctx.lineTo(10, -12);
-    ctx.lineTo(frontOffset + 3, -7);
+    ctx.moveTo(-5, 26);
+    ctx.lineTo(-10, -10);
+    ctx.lineTo(frontOffset - 3, -10);
+    ctx.moveTo(5, 26);
+    ctx.lineTo(10, -10);
+    ctx.lineTo(frontOffset + 3, -10);
     ctx.stroke();
 
-    ctx.strokeStyle = '#39443e';
+    ctx.strokeStyle = "#39443e";
     ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.moveTo(frontOffset - 4, -9);
-    ctx.lineTo(frontOffset - 9, -31);
-    ctx.moveTo(frontOffset + 4, -9);
-    ctx.lineTo(frontOffset + 9, -31);
+    ctx.moveTo(frontOffset - 4, -11);
+    ctx.lineTo(frontOffset - 8, -29);
+    ctx.moveTo(frontOffset + 4, -11);
+    ctx.lineTo(frontOffset + 8, -29);
     ctx.stroke();
 
-    // Rear mudguard and seat.
-    ctx.fillStyle = '#f07d2d';
+    // Rear mudguard, body and seat.
+    ctx.fillStyle = "#f07d2d";
     ctx.beginPath();
-    ctx.moveTo(-15, 20);
-    ctx.quadraticCurveTo(0, 6, 15, 20);
-    ctx.lineTo(11, 27);
-    ctx.quadraticCurveTo(0, 17, -11, 27);
+    ctx.moveTo(-15, 19);
+    ctx.quadraticCurveTo(0, 5, 15, 19);
+    ctx.lineTo(11, 26);
+    ctx.quadraticCurveTo(0, 17, -11, 26);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = '#2f3934';
-    roundedRect(-11, -19, 22, 30, 7);
+    ctx.fillStyle = "#ef762d";
+    roundedRect(-14, -12, 28, 18, 6);
     ctx.fill();
 
-    ctx.fillStyle = '#ef762d';
-    roundedRect(-14, -15, 28, 15, 6);
+    ctx.fillStyle = "#2f3934";
+    roundedRect(-11, -17, 22, 15, 6);
     ctx.fill();
 
-    // Handlebars turn slightly left and right with the steering.
-    ctx.strokeStyle = '#26312b';
+    // Handlebars.
+    ctx.strokeStyle = "#26312b";
     ctx.lineWidth = 5;
     ctx.beginPath();
     ctx.moveTo(frontOffset, -27);
-    ctx.lineTo(frontOffset, -38);
-    ctx.moveTo(frontOffset - 18, -38 - steer * 4);
-    ctx.lineTo(frontOffset + 18, -38 + steer * 4);
+    ctx.lineTo(frontOffset, -36);
+    ctx.moveTo(frontOffset - 17, -36 - steer * 3);
+    ctx.lineTo(frontOffset + 17, -36 + steer * 3);
     ctx.stroke();
 
-    // Exhaust pipe on the rider's right.
-    ctx.strokeStyle = '#5e655f';
+    // Foot pegs make the seated riding position clearer.
+    ctx.strokeStyle = "#454e49";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-10, 6);
+    ctx.lineTo(-22, 8);
+    ctx.moveTo(10, 6);
+    ctx.lineTo(22, 8);
+    ctx.stroke();
+
+    // Small exhaust; no smoke ellipses.
+    ctx.strokeStyle = "#5e655f";
     ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.moveTo(9, 11);
-    ctx.lineTo(20, 24);
+    ctx.moveTo(10, 12);
+    ctx.lineTo(19, 23);
     ctx.stroke();
 
-    if (controls.go && state.running) {
-      ctx.fillStyle = 'rgba(220,229,224,0.55)';
-      for (let i = 0; i < 3; i++) {
-        ctx.beginPath();
-        ctx.arc(24 + i * 6 + Math.random() * 3, 27 + i * 3, 3 + i * 1.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // Hunter, clearly viewed from behind and leaning over a dirt bike.
+    // ------------------------------------------------------------------
+    // Hunter, seated and crouched on the bike
+    // ------------------------------------------------------------------
     ctx.save();
 
-    // Legs and boots straddle the single rear wheel.
-    ctx.strokeStyle = '#27332c';
+    // Hips sit directly on the seat.
+    const hipY = -17;
+
+    // Bent legs: thigh goes out to the knee, shin comes back to the peg.
+    ctx.strokeStyle = "#27332c";
     ctx.lineWidth = 9;
-    ctx.lineCap = 'round';
+    ctx.lineCap = "round";
+
     if (pose) {
       ctx.beginPath();
-      ctx.moveTo(-6, -21);
-      ctx.lineTo(-30, 8);
-      ctx.moveTo(6, -21);
-      ctx.lineTo(30, 8);
+      ctx.moveTo(-6, hipY);
+      ctx.lineTo(-28, -1);
+      ctx.lineTo(-36, 15);
+      ctx.moveTo(6, hipY);
+      ctx.lineTo(28, -1);
+      ctx.lineTo(36, 15);
       ctx.stroke();
     } else {
       ctx.beginPath();
-      ctx.moveTo(-7, -21);
-      ctx.lineTo(-15, 10);
-      ctx.moveTo(7, -21);
-      ctx.lineTo(15, 10);
+      ctx.moveTo(-6, hipY);
+      ctx.lineTo(-22, -1);
+      ctx.lineTo(-16, 10);
+      ctx.moveTo(6, hipY);
+      ctx.lineTo(22, -1);
+      ctx.lineTo(16, 10);
       ctx.stroke();
     }
 
-    ctx.strokeStyle = '#f08a32';
+    // Boots rest on the foot pegs.
+    ctx.strokeStyle = "#f08a32";
     ctx.lineWidth = 8;
     ctx.beginPath();
-    ctx.moveTo(pose ? -30 : -15, pose ? 8 : 10);
-    ctx.lineTo(pose ? -36 : -18, pose ? 14 : 16);
-    ctx.moveTo(pose ? 30 : 15, pose ? 8 : 10);
-    ctx.lineTo(pose ? 36 : 18, pose ? 14 : 16);
+    if (pose) {
+      ctx.moveTo(-36, 15);
+      ctx.lineTo(-43, 17);
+      ctx.moveTo(36, 15);
+      ctx.lineTo(43, 17);
+    } else {
+      ctx.moveTo(-16, 10);
+      ctx.lineTo(-23, 10);
+      ctx.moveTo(16, 10);
+      ctx.lineTo(23, 10);
+    }
     ctx.stroke();
 
-    // Torso/back.
-    ctx.fillStyle = '#2462bd';
+    // Shorter, forward-leaning torso.
+    ctx.fillStyle = "#2462bd";
     ctx.beginPath();
-    ctx.moveTo(-16, -63);
-    ctx.quadraticCurveTo(0, -69, 16, -63);
-    ctx.lineTo(11, -25);
-    ctx.quadraticCurveTo(0, -19, -11, -25);
+    ctx.moveTo(-15, -54);
+    ctx.quadraticCurveTo(0, -60, 15, -54);
+    ctx.lineTo(11, hipY - 1);
+    ctx.quadraticCurveTo(0, hipY + 3, -11, hipY - 1);
     ctx.closePath();
     ctx.fill();
 
-    // Arms. Normal pose reaches the bars; trick pose spreads them wide.
-    ctx.strokeStyle = '#f1bd96';
+    // Arms bend at the elbows before reaching the bars.
+    ctx.strokeStyle = "#f1bd96";
     ctx.lineWidth = 8;
+    ctx.lineCap = "round";
+
     if (pose) {
       ctx.beginPath();
-      ctx.moveTo(-12, -56);
-      ctx.lineTo(-38, -48);
-      ctx.moveTo(12, -56);
-      ctx.lineTo(38, -48);
+      ctx.moveTo(-12, -48);
+      ctx.lineTo(-36, -42);
+      ctx.moveTo(12, -48);
+      ctx.lineTo(36, -42);
       ctx.stroke();
     } else {
       ctx.beginPath();
-      ctx.moveTo(-12, -56);
-      ctx.lineTo(frontOffset - 16, -39 - steer * 4);
-      ctx.moveTo(12, -56);
-      ctx.lineTo(frontOffset + 16, -39 + steer * 4);
+      ctx.moveTo(-12, -48);
+      ctx.lineTo(-24, -40);
+      ctx.lineTo(frontOffset - 15, -36 - steer * 3);
+      ctx.moveTo(12, -48);
+      ctx.lineTo(24, -40);
+      ctx.lineTo(frontOffset + 15, -36 + steer * 3);
       ctx.stroke();
     }
 
-    // Neck and rear of helmet: no visor, because Hunter is facing away from us.
-    ctx.fillStyle = '#efbd96';
-    roundedRect(-6, -72, 12, 10, 4);
+    // Neck and rear of helmet.
+    ctx.fillStyle = "#efbd96";
+    roundedRect(-6, -63, 12, 9, 4);
     ctx.fill();
 
-    ctx.fillStyle = '#f4d239';
+    ctx.fillStyle = "#f4d239";
     ctx.beginPath();
-    ctx.arc(0, -81, 17, 0, Math.PI * 2);
+    ctx.arc(0, -73, 16, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#d9b92f';
+    // Rear helmet shading and strap.
+    ctx.strokeStyle = "#d9b92f";
+    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.arc(0, -82, 12, 0.15 * Math.PI, 0.85 * Math.PI);
-    ctx.strokeStyle = '#d9b92f';
-    ctx.lineWidth = 5;
+    ctx.arc(0, -74, 11, 0.15 * Math.PI, 0.85 * Math.PI);
     ctx.stroke();
 
-    ctx.fillStyle = '#28342e';
-    roundedRect(-12, -70, 24, 5, 2.5);
+    ctx.fillStyle = "#28342e";
+    roundedRect(-11, -62, 22, 5, 2.5);
     ctx.fill();
 
     ctx.restore();
@@ -847,14 +886,14 @@
 
     if (state.trickTimer > 0 && state.trickLabel) {
       ctx.save();
-      ctx.translate(x, y - 116);
+      ctx.translate(x, y - 108);
       ctx.rotate(-0.03);
       ctx.font = '800 28px "Baloo 2", sans-serif';
-      ctx.textAlign = 'center';
+      ctx.textAlign = "center";
       ctx.lineWidth = 7;
-      ctx.strokeStyle = '#173127';
+      ctx.strokeStyle = "#173127";
       ctx.strokeText(state.trickLabel, 0, 0);
-      ctx.fillStyle = '#ffdb38';
+      ctx.fillStyle = "#ffdb38";
       ctx.fillText(state.trickLabel, 0, 0);
       ctx.restore();
     }
