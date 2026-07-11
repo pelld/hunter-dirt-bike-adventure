@@ -635,167 +635,226 @@
     const trackHalfAtPlayer = TRACK_BOTTOM_HALF * 0.86;
     const x = W / 2 + state.playerX * trackHalfAtPlayer;
     const y = PLAYER_Y - state.jumpHeight;
+    const steer = state.playerLean;
+    const frontOffset = steer * 18;
+
+    // Ground shadow makes the jump height easier to read.
+    if (state.jumpHeight < 170) {
+      ctx.save();
+      ctx.translate(x, PLAYER_Y + 30);
+      ctx.scale(clamp(1 - state.jumpHeight / 240, 0.38, 1), clamp(1 - state.jumpHeight / 320, 0.32, 1));
+      ctx.fillStyle = `rgba(25, 35, 29, ${0.23 * clamp(1 - state.jumpHeight / 220, 0.18, 1)})`;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 34, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
 
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(state.rotation + state.playerLean * 0.2);
-    ctx.scale(1.02, 1.02);
+    ctx.rotate(state.rotation + steer * 0.16);
+    ctx.scale(1.12, 1.12);
 
     const bounce = state.jumpHeight === 0 && state.speed > 0.2 ? Math.sin(state.time * 18) * 1.1 : 0;
     ctx.translate(0, bounce);
 
     const pose = state.trickPose;
-    const wheelSpin = state.time * (6 + state.speed * 8);
+    const wheelSpin = state.time * (8 + state.speed * 11);
 
-    // Wheels in a forward-facing / uphill orientation
-    ctx.fillStyle = "#26342d";
+    // Front wheel: smaller and higher because it is farther up the trail.
+    ctx.fillStyle = '#202a25';
     ctx.beginPath();
-    ctx.ellipse(-14, 20, 14, 18, 0, 0, Math.PI * 2);
-    ctx.ellipse(14, 20, 14, 18, 0, 0, Math.PI * 2);
+    ctx.ellipse(frontOffset, -7, 7, 16, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = '#aab4af';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(frontOffset, -7, 3.3, 9, wheelSpin, 0, Math.PI * 2);
+    ctx.stroke();
 
-    ctx.strokeStyle = "#a9b4ae";
+    // Rear wheel: one large tyre directly behind the bike, not two side-by-side wheels.
+    ctx.fillStyle = '#202a25';
+    ctx.beginPath();
+    ctx.ellipse(0, 28, 12, 27, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#aab4af';
     ctx.lineWidth = 3;
-    for (const [wx, rx, ry] of [[-14, 6, 10], [14, 6, 10]]) {
+    ctx.beginPath();
+    ctx.ellipse(0, 28, 5.5, 16, wheelSpin, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Tyre tread.
+    ctx.strokeStyle = 'rgba(245,245,235,0.32)';
+    ctx.lineWidth = 2;
+    for (let i = -2; i <= 2; i++) {
       ctx.beginPath();
-      ctx.ellipse(wx, 20, rx, ry, wheelSpin, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(wx, 20, rx, ry, wheelSpin + Math.PI / 2, 0, Math.PI * 2);
+      ctx.moveTo(-7, 15 + i * 7);
+      ctx.lineTo(7, 19 + i * 7);
       ctx.stroke();
     }
 
-    // Bike frame
-    ctx.strokeStyle = "#e25b28";
-    ctx.lineWidth = 8;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(-14, 20);
-    ctx.lineTo(-8, -2);
-    ctx.lineTo(8, -2);
-    ctx.lineTo(14, 20);
-    ctx.moveTo(-8, -2);
-    ctx.lineTo(0, 10);
-    ctx.lineTo(8, -2);
-    ctx.stroke();
-
-    ctx.fillStyle = "#f59436";
-    roundedRect(-16, -13, 32, 13, 7);
-    ctx.fill();
-
-    // Handlebars
-    ctx.strokeStyle = "#243027";
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(0, -3);
-    ctx.lineTo(0, -18);
-    ctx.moveTo(-10, -18);
-    ctx.lineTo(10, -18);
-    ctx.stroke();
-
-    // Rider
-    ctx.save();
-    ctx.translate(0, -8);
-
-    ctx.fillStyle = "#245fbc";
-    roundedRect(-12, -32, 24, 28, 8);
-    ctx.fill();
-
-    ctx.strokeStyle = "#f3c49f";
+    // Forks and frame in rear perspective.
+    ctx.strokeStyle = '#d84f24';
     ctx.lineWidth = 7;
-    ctx.lineCap = "round";
-
-    if (pose) {
-      // arms out for tricks
-      ctx.beginPath();
-      ctx.moveTo(-4, -23);
-      ctx.lineTo(-30, -34);
-      ctx.moveTo(4, -23);
-      ctx.lineTo(30, -34);
-      ctx.stroke();
-
-      ctx.strokeStyle = "#27332c";
-      ctx.lineWidth = 8;
-      ctx.beginPath();
-      ctx.moveTo(-5, -4);
-      ctx.lineTo(-28, 18);
-      ctx.moveTo(5, -4);
-      ctx.lineTo(28, 18);
-      ctx.stroke();
-    } else {
-      // hands on bars, legs on bike
-      ctx.beginPath();
-      ctx.moveTo(-4, -23);
-      ctx.lineTo(-10, -18);
-      ctx.moveTo(4, -23);
-      ctx.lineTo(10, -18);
-      ctx.stroke();
-
-      ctx.strokeStyle = "#27332c";
-      ctx.lineWidth = 8;
-      ctx.beginPath();
-      ctx.moveTo(-5, -4);
-      ctx.lineTo(-12, 18);
-      ctx.moveTo(5, -4);
-      ctx.lineTo(12, 18);
-      ctx.stroke();
-    }
-
-    // Head and helmet looking up the track
-    ctx.fillStyle = "#f3c49f";
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(0, -42, 12, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(-5, 27);
+    ctx.lineTo(-10, -12);
+    ctx.lineTo(frontOffset - 3, -7);
+    ctx.moveTo(5, 27);
+    ctx.lineTo(10, -12);
+    ctx.lineTo(frontOffset + 3, -7);
+    ctx.stroke();
 
-    ctx.fillStyle = "#f3d33f";
+    ctx.strokeStyle = '#39443e';
+    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.arc(0, -44, 15, Math.PI, Math.PI * 2);
-    ctx.lineTo(15, -42);
-    ctx.lineTo(-15, -42);
+    ctx.moveTo(frontOffset - 4, -9);
+    ctx.lineTo(frontOffset - 9, -31);
+    ctx.moveTo(frontOffset + 4, -9);
+    ctx.lineTo(frontOffset + 9, -31);
+    ctx.stroke();
+
+    // Rear mudguard and seat.
+    ctx.fillStyle = '#f07d2d';
+    ctx.beginPath();
+    ctx.moveTo(-15, 20);
+    ctx.quadraticCurveTo(0, 6, 15, 20);
+    ctx.lineTo(11, 27);
+    ctx.quadraticCurveTo(0, 17, -11, 27);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = "#f3d33f";
-    roundedRect(-13, -46, 26, 12, 5);
+    ctx.fillStyle = '#2f3934';
+    roundedRect(-11, -19, 22, 30, 7);
     ctx.fill();
 
-    ctx.fillStyle = "#1d2a23";
-    roundedRect(-12, -43, 24, 5, 3);
+    ctx.fillStyle = '#ef762d';
+    roundedRect(-14, -15, 28, 15, 6);
+    ctx.fill();
+
+    // Handlebars turn slightly left and right with the steering.
+    ctx.strokeStyle = '#26312b';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(frontOffset, -27);
+    ctx.lineTo(frontOffset, -38);
+    ctx.moveTo(frontOffset - 18, -38 - steer * 4);
+    ctx.lineTo(frontOffset + 18, -38 + steer * 4);
+    ctx.stroke();
+
+    // Exhaust pipe on the rider's right.
+    ctx.strokeStyle = '#5e655f';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(9, 11);
+    ctx.lineTo(20, 24);
+    ctx.stroke();
+
+    if (controls.go && state.running) {
+      ctx.fillStyle = 'rgba(220,229,224,0.55)';
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.arc(24 + i * 6 + Math.random() * 3, 27 + i * 3, 3 + i * 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Hunter, clearly viewed from behind and leaning over a dirt bike.
+    ctx.save();
+
+    // Legs and boots straddle the single rear wheel.
+    ctx.strokeStyle = '#27332c';
+    ctx.lineWidth = 9;
+    ctx.lineCap = 'round';
+    if (pose) {
+      ctx.beginPath();
+      ctx.moveTo(-6, -21);
+      ctx.lineTo(-30, 8);
+      ctx.moveTo(6, -21);
+      ctx.lineTo(30, 8);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(-7, -21);
+      ctx.lineTo(-15, 10);
+      ctx.moveTo(7, -21);
+      ctx.lineTo(15, 10);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = '#f08a32';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(pose ? -30 : -15, pose ? 8 : 10);
+    ctx.lineTo(pose ? -36 : -18, pose ? 14 : 16);
+    ctx.moveTo(pose ? 30 : 15, pose ? 8 : 10);
+    ctx.lineTo(pose ? 36 : 18, pose ? 14 : 16);
+    ctx.stroke();
+
+    // Torso/back.
+    ctx.fillStyle = '#2462bd';
+    ctx.beginPath();
+    ctx.moveTo(-16, -63);
+    ctx.quadraticCurveTo(0, -69, 16, -63);
+    ctx.lineTo(11, -25);
+    ctx.quadraticCurveTo(0, -19, -11, -25);
+    ctx.closePath();
+    ctx.fill();
+
+    // Arms. Normal pose reaches the bars; trick pose spreads them wide.
+    ctx.strokeStyle = '#f1bd96';
+    ctx.lineWidth = 8;
+    if (pose) {
+      ctx.beginPath();
+      ctx.moveTo(-12, -56);
+      ctx.lineTo(-38, -48);
+      ctx.moveTo(12, -56);
+      ctx.lineTo(38, -48);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(-12, -56);
+      ctx.lineTo(frontOffset - 16, -39 - steer * 4);
+      ctx.moveTo(12, -56);
+      ctx.lineTo(frontOffset + 16, -39 + steer * 4);
+      ctx.stroke();
+    }
+
+    // Neck and rear of helmet: no visor, because Hunter is facing away from us.
+    ctx.fillStyle = '#efbd96';
+    roundedRect(-6, -72, 12, 10, 4);
+    ctx.fill();
+
+    ctx.fillStyle = '#f4d239';
+    ctx.beginPath();
+    ctx.arc(0, -81, 17, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#d9b92f';
+    ctx.beginPath();
+    ctx.arc(0, -82, 12, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.strokeStyle = '#d9b92f';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    ctx.fillStyle = '#28342e';
+    roundedRect(-12, -70, 24, 5, 2.5);
     ctx.fill();
 
     ctx.restore();
-
-    // Exhaust flame straight back/down the track
-    if (controls.go && state.running) {
-      ctx.fillStyle = "#f8d34c";
-      ctx.beginPath();
-      ctx.moveTo(0, 30);
-      ctx.lineTo(-6, 44 + Math.random() * 8);
-      ctx.lineTo(6, 44 + Math.random() * 8);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = "#ef7135";
-      ctx.beginPath();
-      ctx.moveTo(0, 31);
-      ctx.lineTo(-4, 40 + Math.random() * 6);
-      ctx.lineTo(4, 40 + Math.random() * 6);
-      ctx.closePath();
-      ctx.fill();
-    }
-
     ctx.restore();
 
     if (state.trickTimer > 0 && state.trickLabel) {
       ctx.save();
-      ctx.translate(x, y - 100);
+      ctx.translate(x, y - 116);
       ctx.rotate(-0.03);
       ctx.font = '800 28px "Baloo 2", sans-serif';
-      ctx.textAlign = "center";
+      ctx.textAlign = 'center';
       ctx.lineWidth = 7;
-      ctx.strokeStyle = "#173127";
+      ctx.strokeStyle = '#173127';
       ctx.strokeText(state.trickLabel, 0, 0);
-      ctx.fillStyle = "#ffdb38";
+      ctx.fillStyle = '#ffdb38';
       ctx.fillText(state.trickLabel, 0, 0);
       ctx.restore();
     }
@@ -985,6 +1044,12 @@
 
     updateEngineSound();
   });
+
+  if (new URLSearchParams(window.location.search).has("preview")) {
+    resetGame();
+    controls.go = true;
+    setTimeout(() => { controls.go = false; }, 1600);
+  }
 
   draw();
   requestAnimationFrame(loop);
