@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#183f2b">
+  <title>Hunter's Dirt Bike Adventure</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="title-bar">
+      <div>
+        <p class="eyebrow">North Pennines</p>
+        <h1>Hunter's Dirt Bike Adventure</h1>
+      </div>
+      <button id="soundButton" class="small-button" type="button" aria-label="Turn sound on or off">🔊 Sound</button>
+    </header>
+
+    <section class="game-card" aria-label="Dirt bike game">
+      <canvas id="gameCanvas" width="960" height="540" aria-label="Hunter's dirt bike game"></canvas>
+
+      <div id="startPanel" class="overlay-panel">
+        <div class="panel-card">
+          <div class="bike-badge" aria-hidden="true">🏍️</div>
+          <h2>Ready, Hunter?</h2>
+          <p>Rev along the North Pennines trail, steer around puddles and sheep, and hit the ramps!</p>
+          <p class="tip"><strong>In the air:</strong> press ◀ or ▶ to spin, and press TRICK for a special move.</p>
+          <button id="startButton" class="primary-button" type="button">Start adventure</button>
+        </div>
+      </div>
+
+      <div id="finishPanel" class="overlay-panel hidden">
+        <div class="panel-card">
+          <div class="bike-badge" aria-hidden="true">🏁</div>
+          <h2 id="finishTitle">Brilliant riding!</h2>
+          <p id="finishMessage">You reached the finish.</p>
+          <button id="restartButton" class="primary-button" type="button">Ride again</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Game controls">
+      <button class="control-button steer" id="leftButton" type="button" aria-label="Steer left">
+        <span class="control-icon">◀</span>
+        <span>LEFT</span>
+      </button>
+
+      <button class="control-button go" id="goButton" type="button" aria-label="Rev and go forward">
+        <span class="control-icon">🔥</span>
+        <span>REV &amp; GO</span>
+      </button>
+
+      <button class="control-button steer" id="rightButton" type="button" aria-label="Steer right">
+        <span class="control-icon">▶</span>
+        <span>RIGHT</span>
+      </button>
+
+      <button class="control-button trick" id="trickButton" type="button" aria-label="Do a trick while airborne">
+        <span class="control-icon">⭐</span>
+        <span>TRICK</span>
+      </button>
+    </section>
+
+    <p class="keyboard-help">
+      Keyboard: <kbd>↑</kbd> or <kbd>W</kbd> to rev, <kbd>←</kbd>/<kbd>→</kbd> or <kbd>A</kbd>/<kbd>D</kbd> to steer and spin, <kbd>Space</kbd> for a trick.
+    </p>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,264 @@
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap');
+
+:root {
+  --ink: #173127;
+  --cream: #fff8df;
+  --green: #1d6a45;
+  --green-dark: #164d35;
+  --gold: #ffcc3e;
+  --orange: #f27935;
+  --sky: #c9efff;
+  --panel: rgba(255, 248, 223, 0.96);
+  --shadow: 0 14px 40px rgba(25, 52, 39, 0.2);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.8), transparent 24rem),
+    linear-gradient(180deg, #c8f0ff 0%, #e8f8d8 48%, #b8d98f 100%);
+  color: var(--ink);
+  font-family: "Nunito", system-ui, sans-serif;
+  overscroll-behavior: none;
+}
+
+button {
+  font: inherit;
+  touch-action: manipulation;
+}
+
+.game-shell {
+  width: min(1040px, 100%);
+  margin: 0 auto;
+  padding: 12px clamp(10px, 2.4vw, 24px) 24px;
+}
+
+.title-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.eyebrow {
+  margin: 0 0 -4px;
+  color: var(--green);
+  font-family: "Baloo 2", system-ui, sans-serif;
+  font-size: clamp(0.8rem, 2.2vw, 1rem);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+  font-family: "Baloo 2", system-ui, sans-serif;
+  font-size: clamp(1.5rem, 4.8vw, 2.6rem);
+  line-height: 1;
+}
+
+.small-button {
+  flex: 0 0 auto;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--ink);
+  padding: 9px 13px;
+  font-weight: 800;
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.small-button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.game-card {
+  position: relative;
+  overflow: hidden;
+  border: 4px solid var(--ink);
+  border-radius: 24px;
+  background: var(--sky);
+  box-shadow: var(--shadow);
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.overlay-panel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(20, 42, 33, 0.35);
+  backdrop-filter: blur(3px);
+}
+
+.overlay-panel.hidden {
+  display: none;
+}
+
+.panel-card {
+  width: min(560px, 100%);
+  border: 4px solid var(--ink);
+  border-radius: 24px;
+  background: var(--panel);
+  padding: clamp(18px, 4vw, 32px);
+  text-align: center;
+  box-shadow: 0 10px 0 rgba(23, 49, 39, 0.9);
+}
+
+.panel-card h2 {
+  margin: 0;
+  font-family: "Baloo 2", system-ui, sans-serif;
+  font-size: clamp(2rem, 7vw, 3.4rem);
+  line-height: 1;
+}
+
+.panel-card p {
+  margin: 12px auto;
+  max-width: 46ch;
+  font-size: clamp(1rem, 2.7vw, 1.2rem);
+  line-height: 1.35;
+}
+
+.bike-badge {
+  margin-bottom: 8px;
+  font-size: clamp(2.5rem, 10vw, 4.8rem);
+}
+
+.tip {
+  border-radius: 14px;
+  background: #e4f4c9;
+  padding: 10px 12px;
+}
+
+.primary-button {
+  margin-top: 8px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: var(--gold);
+  color: var(--ink);
+  padding: 12px 25px;
+  font-family: "Baloo 2", system-ui, sans-serif;
+  font-size: clamp(1.2rem, 4vw, 1.6rem);
+  font-weight: 800;
+  box-shadow: 0 6px 0 var(--ink);
+}
+
+.primary-button:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr 1.1fr;
+  gap: clamp(7px, 1.5vw, 13px);
+  margin-top: 12px;
+}
+
+.control-button {
+  min-height: clamp(64px, 13vw, 88px);
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  color: var(--ink);
+  padding: 7px 8px;
+  font-family: "Baloo 2", system-ui, sans-serif;
+  font-size: clamp(0.78rem, 2.5vw, 1.05rem);
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 6px 0 var(--ink);
+  user-select: none;
+}
+
+.control-button .control-icon {
+  display: block;
+  margin-bottom: 4px;
+  font-size: clamp(1.5rem, 5vw, 2.2rem);
+}
+
+.control-button.steer {
+  background: #e8f7ff;
+}
+
+.control-button.go {
+  background: var(--orange);
+}
+
+.control-button.trick {
+  background: var(--gold);
+}
+
+.control-button.pressed,
+.control-button:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--ink);
+  filter: brightness(1.08);
+}
+
+.keyboard-help {
+  margin: 12px 4px 0;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+kbd {
+  border: 1px solid #7a8d85;
+  border-bottom-width: 3px;
+  border-radius: 5px;
+  background: #ffffff;
+  padding: 1px 5px;
+  font-family: inherit;
+}
+
+@media (max-width: 620px) {
+  .game-shell {
+    padding-top: 8px;
+  }
+
+  .title-bar {
+    align-items: flex-start;
+  }
+
+  .small-button {
+    padding: 7px 10px;
+    font-size: 0.8rem;
+  }
+
+  .controls {
+    grid-template-columns: 1fr 1.2fr 1fr;
+  }
+
+  .control-button.trick {
+    grid-column: 1 / -1;
+    min-height: 58px;
+  }
+
+  .control-button.trick .control-icon {
+    display: inline;
+    margin: 0 6px 0 0;
+    font-size: 1.3rem;
+  }
+
+  .keyboard-help {
+    display: none;
+  }
+}
